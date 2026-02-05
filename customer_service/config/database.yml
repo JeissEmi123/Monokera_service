@@ -1,0 +1,29 @@
+<%
+require "uri"
+
+def with_database(url, database_name)
+  uri = URI.parse(url)
+  uri.path = "/#{database_name}"
+  uri.to_s
+end
+
+raw_url = ENV.fetch("DATABASE_URL")
+%>
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+
+development:
+  <<: *default
+  url: <%= with_database(raw_url, ENV.fetch("DATABASE_NAME", "customer_service_development")) %>
+
+test:
+  <<: *default
+  url: <%= with_database(raw_url, ENV.fetch("TEST_DATABASE_NAME", "customer_service_test")) %>
+
+production:
+  <<: *default
+  url: <%= raw_url %>
+

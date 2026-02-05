@@ -1,0 +1,21 @@
+# Ruby / Rails
+**/.bundle/
+**/log/*
+**/tmp/*
+**/storage/*
+*.pid
+*.seed
+*.log
+
+# Rails credentials (never commit real keys)
+**/config/master.key
+**/config/credentials*.yml.enc
+
+# Env
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+.vscode/*.log

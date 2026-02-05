@@ -1,0 +1,83 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis:/data
+
+  postgres-order:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: order_service_development
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_order:/var/lib/postgresql/data
+
+  postgres-customer:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: customer_service_development
+    ports:
+      - "5434:5432"
+    volumes:
+      - pg_customer:/var/lib/postgresql/data
+
+  customer-service:
+    build: ./customer_service
+    env_file:
+      - ./customer_service/.env.example
+    depends_on:
+      - postgres-customer
+      - rabbitmq
+    ports:
+      - "3001:3000"
+    command: bash -lc "bundle exec rails db:prepare && bundle exec rails db:seed && bundle exec rails s -b 0.0.0.0 -p 3000"
+
+  customer-consumer:
+    build: ./customer_service
+    env_file:
+      - ./customer_service/.env.example
+    depends_on:
+      - customer-service
+      - rabbitmq
+    command: bash -lc "bundle exec rails db:prepare && ./bin/consumer"
+
+  order-service:
+    build: ./order_service
+    env_file:
+      - ./order_service/.env.example
+    depends_on:
+      - postgres-order
+      - customer-service
+      - rabbitmq
+      - redis
+    ports:
+      - "3000:3000"
+    command: bash -lc "bundle exec rails db:prepare && bundle exec rails s -b 0.0.0.0 -p 3000"
+
+  order-sidekiq:
+    build: ./order_service
+    env_file:
+      - ./order_service/.env.example
+    depends_on:
+      - postgres-order
+      - rabbitmq
+      - redis
+    command: bash -lc "bundle exec rails db:prepare && bundle exec sidekiq -C config/sidekiq.yml"
+
+volumes:
+  pg_order:
+  pg_customer:
+  redis:

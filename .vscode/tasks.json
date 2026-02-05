@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Generate Rails services",
+      "type": "shell",
+      "command": "chmod +x scripts/*.sh && ./scripts/generate.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose Up (build)",
+      "type": "shell",
+      "command": "docker compose up --build",
+      "problemMatcher": []
+    }
+  ]
+}
